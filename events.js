@@ -6,6 +6,9 @@
   const banner=document.getElementById('tek-event-banner');
   if(!banner)return;
   const date=new Date();
+  const dismissedKey='tek-dismissed-event';
+  let dismissed='';
+  try{dismissed=sessionStorage.getItem(dismissedKey)||'';}catch(e){}
   const year=date.getFullYear();
   const at=(y,m,d)=>new Date(y,m,d);
   const between=(start,end)=>date>=start&&date<end;
@@ -53,13 +56,16 @@
   const islamic=islamicCampaign();
   if(islamic)campaigns.push(islamic);
   const active=campaigns.filter(c=>(c.start&&c.end)?between(c.start,c.end):true).sort((a,b)=>b.priority-a.priority)[0];
-  if(!active)return;
+  if(!active||dismissed===active.id)return;
   banner.className='is-active event-'+active.id;
+  const close=document.createElement('button');
+  close.type='button';close.className='tek-event-close';close.setAttribute('aria-label','Close seasonal promotion');close.title='Close';close.textContent='×';
+  close.addEventListener('click',function(){banner.classList.remove('is-active');banner.setAttribute('hidden','');try{sessionStorage.setItem(dismissedKey,active.id);}catch(e){}});
   const inner=document.createElement('div');inner.className='tek-event-inner';
   const copy=document.createElement('div');copy.className='tek-event-copy';
   const kicker=document.createElement('span');kicker.className='tek-event-kicker';kicker.textContent=active.kicker;
   const title=document.createElement('h2');title.className='tek-event-title';title.textContent=active.title;
   const description=document.createElement('p');description.className='tek-event-description';description.textContent=active.description;
   const action=document.createElement('a');action.className='tek-event-action';action.href=active.href;action.textContent=active.cta+'  ↗';
-  copy.append(kicker,title,description);inner.append(copy,action);banner.replaceChildren(inner);
+  copy.append(kicker,title,description);inner.append(copy,action);banner.replaceChildren(inner,close);
 })();
