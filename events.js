@@ -30,7 +30,7 @@
   const campaigns=[
     {id:'blackfriday',start:blackFridayStart,end:blackFridayEnd,priority:100,kicker:'THE BIGGEST EVENT OF THE YEAR',title:'BLACK FRIDAY',description:'The Black Friday week event is here. Explore selected offers.',cta:'SHOP THE EVENT',href:'shop.html'},
     {id:'thanksgiving',start:at(year,10,thanksgiving.getDate()-1),end:at(year,10,thanksgiving.getDate()+3),priority:75,kicker:'A LITTLE THANK YOU',title:'THANKSGIVING',description:'Celebrate the season with The Egyptian King.',cta:'EXPLORE THE SHOP',href:'shop.html'},
-    {id:'christmas',start:at(year,11,1),end:at(year,11,26),priority:60,kicker:'THE HOLIDAY EDIT',title:'CHRISTMAS SPECIAL',description:'Find a standout gift and finish the year in style.',cta:'EXPLORE THE EDIT',href:'shop.html'},
+    {id:'christmas',start:at(year,11,1),end:at(year,11,26),priority:60,kicker:'THE HOLIDAY EDIT',title:'CHRISTMAS SPECIAL',description:'Find a standout gift and finish the year in style.',cta:'ENTER THE EVENT DRAW',href:'event-entry.html'},
     {id:'newyear',start:at(year,0,1),end:at(year,0,8),priority:55,kicker:'A NEW YEAR. A NEW STANDARD.',title:'NEW YEAR DROP',description:'Start the year with a fresh look.',cta:'DISCOVER THE DROP',href:'shop.html'},
     {id:'valentines',start:at(year,1,7),end:at(year,1,15),priority:50,kicker:'MADE TO STAND OUT',title:'VALENTINE’S EDIT',description:'A special edit for sharing your style.',cta:'EXPLORE THE EDIT',href:'shop.html'},
     {id:'spring',start:at(year,2,20),end:at(year,3,6),priority:35,kicker:'THE SEASONAL COLLECTION',title:'SPRING DROP',description:'Fresh energy. New-season style.',cta:'SEE WHAT’S NEW',href:'shop.html'},
