@@ -1,81 +1,31 @@
-/* THE EGYPTIAN KING — minimal seasonal event strip */
-#tek-event-banner{
-  --event-accent:#d1ff27;
-  display:none;
-  position:relative;
-  width:100%;
-  box-sizing:border-box;
-  margin:0;
-  padding:20px clamp(18px,4vw,56px);
-  overflow:hidden;
-  border:0;
-  border-bottom:1px solid #303030;
-  border-radius:0;
-  color:#fff;
-  text-align:left;
-  background:#080808;
-}
-#tek-event-banner.is-active{display:block;animation:tekEventIn .28s ease-out both}
-.tek-event-inner{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:24px;max-width:1320px;margin:0 auto;
-}
+/* THE EGYPTIAN KING — playful seasonal campaign banner */
+#tek-event-banner{--event-accent:#d9ff38;--event-tint:#252b13;display:none;position:relative;isolation:isolate;width:min(calc(100% - 28px),1180px);box-sizing:border-box;margin:14px auto 12px;padding:22px 58px 22px 24px;overflow:hidden;border:1px solid color-mix(in srgb,var(--event-accent) 42%,#343434);border-radius:16px;color:#fff;text-align:left;background:radial-gradient(circle at 92% 8%,color-mix(in srgb,var(--event-accent) 24%,transparent),transparent 34%),linear-gradient(112deg,#101010 0%,#171717 58%,var(--event-tint) 100%);box-shadow:0 12px 30px rgba(0,0,0,.10)}
+#tek-event-banner.is-active{display:block;animation:tekEventIn .42s cubic-bezier(.2,.8,.2,1) both}
+.tek-event-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:22px;max-width:1050px;margin:0 auto}
 .tek-event-copy{min-width:0}
-.tek-event-kicker{
-  display:block;margin:0 0 6px;color:var(--event-accent);
-  font-size:9px;line-height:1.4;font-weight:800;
-  letter-spacing:2px;text-transform:uppercase
-}
-.tek-event-kicker:before{content:none}
-.tek-event-title{
-  margin:0;color:#fff;font-family:inherit;
-  font-size:clamp(20px,2.6vw,30px);line-height:1.08;
-  font-weight:900;letter-spacing:.2px;text-transform:uppercase
-}
-.tek-event-description{
-  margin:7px 0 0;color:#bdbdbd;font-size:12px;
-  line-height:1.5;letter-spacing:.1px
-}
-.tek-event-action{
-  flex:0 0 auto;display:inline-flex;align-items:center;
-  justify-content:center;gap:9px;min-height:38px;
-  padding:0 15px;border:1px solid #fff;border-radius:0;
-  background:transparent;color:#fff;text-decoration:none;
-  font-size:9px;line-height:1;font-weight:800;
-  letter-spacing:1.1px;text-transform:uppercase;
-  transition:background .18s ease,color .18s ease
-}
-.tek-event-action:after{content:"↗";font-size:14px}
-.tek-event-action:hover{background:#fff;color:#080808}
-.tek-event-close{
-  position:absolute;top:9px;right:12px;display:grid;
-  place-items:center;width:25px;height:25px;padding:0;
-  border:0;border-radius:0;background:transparent;
-  color:#aaa;font:400 21px/1 Arial,sans-serif;cursor:pointer
-}
-.tek-event-close:hover{color:#fff}
-#tek-event-banner.event-blackfriday{--event-accent:#ff4545}
-#tek-event-banner.event-christmas,
-#tek-event-banner.event-july4,
-#tek-event-banner.event-halloween{--event-accent:#ff4545}
-#tek-event-banner.event-ramadan,
-#tek-event-banner.event-eid{--event-accent:#d1ff27}
-#tek-event-banner.event-newyear,
-#tek-event-banner.event-valentines,
-#tek-event-banner.event-spring,
-#tek-event-banner.event-mothers,
-#tek-event-banner.event-memorial,
-#tek-event-banner.event-summer,
-#tek-event-banner.event-backtoschool,
-#tek-event-banner.event-labor,
-#tek-event-banner.event-thanksgiving{--event-accent:#d1ff27}
-@keyframes tekEventIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:600px){
-  #tek-event-banner{padding:17px 42px 17px 16px}
-  .tek-event-inner{align-items:flex-start;flex-direction:column;gap:12px}
-  .tek-event-title{font-size:24px}
-  .tek-event-description{font-size:11px;max-width:34ch}
-  .tek-event-action{min-height:35px;padding:0 12px;font-size:9px}
-  .tek-event-close{top:8px;right:8px}
-}
-@media(prefers-reduced-motion:reduce){#tek-event-banner.is-active{animation:none}.tek-event-action{transition:none}}
+.tek-event-kicker{display:inline-flex;align-items:center;gap:7px;margin:0 0 7px;color:var(--event-accent);font-size:9px;line-height:1.4;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.tek-event-kicker:before{content:"✦";font-size:12px}
+.tek-event-title{margin:0;color:#fff;font-family:inherit;font-size:clamp(22px,3.2vw,34px);line-height:1.03;font-weight:900;letter-spacing:-.8px;text-transform:uppercase}
+.tek-event-description{margin:8px 0 0;color:#d0d0d0;font-size:12px;line-height:1.55;letter-spacing:.1px}
+.tek-event-action{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:0 16px;border:1px solid var(--event-accent);border-radius:7px;background:var(--event-accent);color:#101010;text-decoration:none;font-size:10px;line-height:1;font-weight:900;letter-spacing:1.1px;text-transform:uppercase;transition:transform .18s ease,filter .18s ease}
+.tek-event-action:after{content:"↗";font-size:15px}
+.tek-event-action:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.tek-event-close{position:absolute;z-index:2;top:10px;right:10px;display:grid;place-items:center;width:27px;height:27px;padding:0;border:1px solid #ffffff38;border-radius:50%;background:#ffffff12;color:#fff;font:400 18px/1 Arial,sans-serif;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.tek-event-close:hover{background:#ffffff28;transform:rotate(90deg)}
+#tek-event-banner.event-christmas{--event-accent:#ff6969;--event-tint:#321718}
+#tek-event-banner.event-newyear{--event-accent:#e8ca70;--event-tint:#302713}
+#tek-event-banner.event-valentines{--event-accent:#ff7899;--event-tint:#351522}
+#tek-event-banner.event-ramadan,#tek-event-banner.event-eid{--event-accent:#e8ce79;--event-tint:#302713}
+#tek-event-banner.event-spring{--event-accent:#f0a8c4;--event-tint:#301d2a}
+#tek-event-banner.event-mothers{--event-accent:#f0a4bb;--event-tint:#321d28}
+#tek-event-banner.event-memorial{--event-accent:#a9bfdc;--event-tint:#1b2736}
+#tek-event-banner.event-summer{--event-accent:#ffcf66;--event-tint:#342813}
+#tek-event-banner.event-july4{--event-accent:#ff7474;--event-tint:#321719}
+#tek-event-banner.event-backtoschool{--event-accent:#d9ff38;--event-tint:#252b13}
+#tek-event-banner.event-labor{--event-accent:#e8c77e;--event-tint:#302817}
+#tek-event-banner.event-halloween{--event-accent:#ff914d;--event-tint:#351d12}
+#tek-event-banner.event-thanksgiving{--event-accent:#eab06a;--event-tint:#302113}
+#tek-event-banner.event-blackfriday{--event-accent:#ff6262;--event-tint:#351515}
+@keyframes tekEventIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){#tek-event-banner{width:calc(100% - 20px);margin:10px auto;padding:18px 42px 17px 16px;border-radius:13px}.tek-event-inner{align-items:flex-start;flex-direction:column;gap:13px}.tek-event-title{font-size:25px;letter-spacing:-.5px}.tek-event-description{font-size:11px;max-width:34ch;margin-top:6px}.tek-event-action{min-height:36px;padding:0 13px;font-size:9px}.tek-event-close{top:8px;right:8px;width:25px;height:25px}}
+@media(prefers-reduced-motion:reduce){#tek-event-banner.is-active{animation:none}.tek-event-action,.tek-event-close{transition:none}}
