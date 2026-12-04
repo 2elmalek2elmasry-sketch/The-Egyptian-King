@@ -24,6 +24,10 @@ service cloud.firestore {
     }
 
     match /eventWinners/{winnerId} {
+      allow read, create, update, delete: if isStoreAdmin();
+    }
+
+    match /eventWinnerHistory/{historyId} {
       allow read: if true;
       allow create, update, delete: if isStoreAdmin();
     }
