@@ -579,6 +579,21 @@ p, li, a, button, input, textarea, select, label {
             }
 
             localStorage.setItem('lastCompletedOrder', JSON.stringify(lastOrder));
+            // Save a customer-submitted order record for the store admin to reconcile.
+            // Payment must still be checked against PayPal/COD records before fulfilment.
+            if (typeof firebase !== 'undefined' && firebase.firestore) {
+                firebase.firestore().collection('storeOrders').add({
+                    orderId: generatedOrderId,
+                    customerName: lastOrder.customer.name,
+                    customerEmail: lastOrder.customer.email.toLowerCase(),
+                    customerPhone: lastOrder.customer.phone,
+                    total: lastOrder.total,
+                    paymentMethod: method,
+                    items: cart.map(item => ({name:item.name,size:item.size||'',qty:item.qty,price:item.price})),
+                    status: 'submitted',
+                    submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }).catch(err => console.error('Order record save failed:', err));
+            }
 
             // Internal event-prize notification (SIMULATION ONLY — not a real draw).
             // This sends the store owner a clearly labelled test alert; it does not
