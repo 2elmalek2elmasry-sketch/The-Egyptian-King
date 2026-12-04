@@ -148,7 +148,7 @@ body{padding-top:100px}
 @media(max-width:560px){.tek-footer{padding:30px 12px 14px}.tek-footer-shell{padding:25px 18px 18px;border-radius:13px}.tek-footer-grid{grid-template-columns:1fr 1fr;gap:28px 18px;padding-bottom:30px}.tek-footer-brand{grid-column:1/-1}.tek-footer-contact{grid-column:1/-1}.tek-footer-watermark{font-size:12vw;margin:0 0 22px}.tek-footer-bottom{justify-content:center;text-align:center;flex-direction:column;font-size:9px}.tek-newsletter-form{max-width:none}}
 </style>
 <style id="tek-smooth-logo-override">
-.logo{position:relative!important;top:auto!important;left:auto!important;transform:none!important;z-index:auto!important;margin:0 0 3rem!important;padding:0!important;background:transparent!important;backdrop-filter:none!important}
+.logo{position:sticky!important;top:0!important;left:auto!important;transform:none!important;z-index:1000!important;margin:0 0 3rem!important;padding:0!important;background:transparent!important;backdrop-filter:none!important}
 .logo.scrolled{padding:0!important}
 .logo img{transform:scale(1);transform-origin:center;transition:transform .35s cubic-bezier(.22,.61,.36,1),height .35s cubic-bezier(.22,.61,.36,1)}
 .logo.scrolled img{transform:scale(.846)}
@@ -216,4 +216,4 @@ body{padding-top:0!important}
 <script>(function(){const logo=document.querySelector('.logo');if(!logo)return;const update=()=>logo.classList.toggle('scrolled',window.scrollY>50);update();window.addEventListener('scroll',update,{passive:true});})();</script>
 </body>
 </html>
- 
+
