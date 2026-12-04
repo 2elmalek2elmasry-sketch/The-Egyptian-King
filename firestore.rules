@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isStoreAdmin() {
+      return request.auth != null
+        && request.auth.token.email == '2el.malek.2el.masry@gmail.com';
+    }
+
+    match /eventEntries/{entryId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'name','email','orderNumber','eventId','eventName','status','createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 160
+        && request.resource.data.orderNumber is string
+        && request.resource.data.orderNumber.size() > 0
+        && request.resource.data.orderNumber.size() <= 80
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isStoreAdmin();
+    }
+
+    match /eventWinners/{winnerId} {
+      allow read: if true;
+      allow create, update, delete: if isStoreAdmin();
+    }
+  }
+}
