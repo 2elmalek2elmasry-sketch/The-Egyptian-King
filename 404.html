@@ -109,6 +109,13 @@ body {
   .error-message { font-size: 1.1rem; }
   .btn-home { padding: 0.9rem 2rem; font-size: 0.7rem; }
 }
+
+/* Consistent always-visible, shrinking brand mark */
+.logo{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:1000;margin:0;padding:18px 16px;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);transition:padding .28s ease}
+.logo img{height:26px;transition:height .28s ease}
+.logo.scrolled{padding:12px 16px}
+.logo.scrolled img{height:22px}
+body{padding-top:100px}
 </style>
 <style id="tek-footer-styles">
 .tek-footer{background:#08080b;color:#f4f3f7;padding:54px clamp(16px,4vw,54px) 22px;margin-top:0;font-family:inherit}
@@ -199,5 +206,6 @@ body {
   </div>
 </footer>
 <script src="newsletter.js"></script>
+<script>(function(){const logo=document.querySelector('.logo');if(!logo)return;const update=()=>logo.classList.toggle('scrolled',window.scrollY>50);update();window.addEventListener('scroll',update,{passive:true});})();</script>
 </body>
 </html>
