@@ -193,7 +193,7 @@ p, li, a, button, input, textarea, select, label {
 @media(max-width:560px){.tek-footer{padding:30px 12px 14px}.tek-footer-shell{padding:25px 18px 18px;border-radius:13px}.tek-footer-grid{grid-template-columns:1fr 1fr;gap:28px 18px;padding-bottom:30px}.tek-footer-brand{grid-column:1/-1}.tek-footer-contact{grid-column:1/-1}.tek-footer-watermark{font-size:12vw;margin:0 0 22px}.tek-footer-bottom{justify-content:center;text-align:center;flex-direction:column;font-size:9px}.tek-newsletter-form{max-width:none}}
 </style>
 <style id="tek-smooth-logo-override">
-body>header{position:static!important;top:auto!important;z-index:auto!important}
+body>header{position:sticky!important;top:0!important;z-index:1000!important;width:100%!important}
 body>header img{transform:scale(1);transform-origin:center;transition:transform .35s cubic-bezier(.22,.61,.36,1),height .35s cubic-bezier(.22,.61,.36,1),max-height .35s cubic-bezier(.22,.61,.36,1)}
 body>header.scrolled img{transform:scale(.846)}
 </style>
@@ -675,4 +675,4 @@ body>header.scrolled img{height:22px;max-height:22px}
 
 <script>(function(){const header=document.querySelector('body>header');if(!header)return;const update=()=>header.classList.toggle('scrolled',window.scrollY>50);update();window.addEventListener('scroll',update,{passive:true});})();</script>
 </body>
-</html> 
+</html>
