@@ -595,48 +595,7 @@ p, li, a, button, input, textarea, select, label {
                 }).catch(err => console.error('Order record save failed:', err));
             }
 
-            // Internal event-prize notification (SIMULATION ONLY — not a real draw).
-            // This sends the store owner a clearly labelled test alert; it does not
-            // select or announce a genuine winner or promise a customer a prize.
-            function sendSimulatedEventPrizeAlert(order) {
-                if (typeof emailjs === 'undefined') return;
-                const now = new Date();
-                const month = now.getMonth();
-                const day = now.getDate();
-                let eventName = '';
-                let prize = '';
-                if (month === 11 && day >= 1 && day <= 26) {
-                    eventName = 'Christmas Special';
-                    prize = 'Simulated full shopping voucher';
-                } else if (month === 0 && day >= 1 && day <= 8) {
-                    eventName = 'New Year';
-                    prize = 'Simulated full order refund';
-                } else if (month === 5 && day >= 1 && day <= 21) {
-                    eventName = 'Summer Event';
-                    prize = 'Simulated event reward';
-                } else if (month === 6 && day >= 1 && day <= 6) {
-                    eventName = 'Fourth of July';
-                    prize = 'Simulated free order';
-                } else if (month === 9 && day >= 20) {
-                    eventName = 'Halloween Special';
-                    prize = 'Simulated free delivery';
-                }
-                if (!eventName) return;
-                const alertParams = {
-                    to_email: '2el.malek.2el.masry@gmail.com',
-                    to_name: 'The Egyptian King',
-                    order_id: 'SIMULATION ONLY — ' + order.orderId,
-                    payment_method: 'SIMULATED EVENT PRIZE ALERT — NOT A REAL WINNER',
-                    total_amount: prize,
-                    items_list: 'EVENT: ' + eventName + '<br>SIMULATED ORDER: ' + order.orderId +
-                        '<br>CUSTOMER: ' + order.customer.name + '<br>CUSTOMER EMAIL: ' + order.customer.email +
-                        '<br><br>This is an automated test notification only. No winner was selected and no prize has been awarded.'
-                };
-                emailjs.send('service_hzjom7o', 'template_b31wo7r', alertParams)
-                    .then(() => console.log('Simulated event-prize alert sent to store owner.'))
-                    .catch(err => console.error('Simulated event-prize alert failed:', err));
-            }
-            sendSimulatedEventPrizeAlert(lastOrder);
+            // Genuine winner notifications are sent only after an admin records a verified draw.
             localStorage.removeItem('kingCart');
             if (typeof saveCartToBackend === 'function') saveCartToBackend();
 
