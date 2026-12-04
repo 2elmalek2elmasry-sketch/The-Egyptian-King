@@ -38,6 +38,11 @@ header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.98);backdr
 .logo img{transition:height .3s ease}
 header.scrolled{height:62px;padding:0 clamp(20px,5vw,64px)}
 header.scrolled .logo img{height:22px}
+
+/* Site-wide consistent sticky header + shrinking logo */
+body>header{position:sticky;top:0;z-index:1000;transition:padding .28s ease,background-color .28s ease,backdrop-filter .28s ease}
+body>header img{height:26px;max-height:26px;width:auto;object-fit:contain;transition:height .28s ease,max-height .28s ease,opacity .28s ease}
+body>header.scrolled img{height:22px;max-height:22px}
 </style>
 </head>
 <body>
@@ -98,5 +103,7 @@ header.scrolled .logo img{height:22px}
 </script>
 
 <script>(function(){const h=document.querySelector('body>header');if(!h)return;const sync=()=>h.classList.toggle('scrolled',window.scrollY>50);sync();window.addEventListener('scroll',sync,{passive:true});})();</script>
+
+<script>(function(){const header=document.querySelector('body>header');if(!header)return;const update=()=>header.classList.toggle('scrolled',window.scrollY>50);update();window.addEventListener('scroll',update,{passive:true});})();</script>
 </body>
 </html>
