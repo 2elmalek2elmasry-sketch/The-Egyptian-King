@@ -1038,6 +1038,11 @@ p, li, a, button, input, textarea, select, label {
         .bf-announcement a:hover { color:#fff; border-color:#fff; }
         .bf-announcement a:hover span { transform:translate(2px,-2px); }
         @media (max-width:560px) { .bf-announcement { min-height:88px; padding:12px 12px; gap:5px; } .bf-kicker { font-size:8px; letter-spacing:2px; } .bf-announcement strong { font-size:15px; letter-spacing:1.5px; } .bf-copy { font-size:10px; } .bf-announcement a { font-size:9px; } }
+
+/* Site-wide consistent sticky header + shrinking logo */
+body>header{position:sticky;top:0;z-index:1000;transition:padding .28s ease,background-color .28s ease,backdrop-filter .28s ease}
+body>header img{height:26px;max-height:26px;width:auto;object-fit:contain;transition:height .28s ease,max-height .28s ease,opacity .28s ease}
+body>header.scrolled img{height:22px;max-height:22px}
 </style>
     <script>
         function checkAndRenderOrderReceipt() {
@@ -1077,5 +1082,7 @@ p, li, a, button, input, textarea, select, label {
     <script src="auth.js"></script>
 <script src="newsletter.js"></script>
     <script src="events.js?v=1"></script>
+
+<script>(function(){const header=document.querySelector('body>header');if(!header)return;const update=()=>header.classList.toggle('scrolled',window.scrollY>50);update();window.addEventListener('scroll',update,{passive:true});})();</script>
 </body>
 </html>
