@@ -659,7 +659,9 @@ p, li, a, button, input, textarea, select, label {
             trackOrder();
         }
     </script>
-    <!-- Add this right above </body> -->
+    <!-- Add this right above 
+<script>(function(){const h=document.getElementById('main-header');if(!h)return;const sync=()=>h.classList.toggle('scrolled',window.scrollY>50);sync();window.addEventListener('scroll',sync,{passive:true});})();</script>
+</body> -->
 <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
