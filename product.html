@@ -151,7 +151,8 @@ body>header img{height:26px;max-height:26px;width:auto;object-fit:contain;transi
 body>header.scrolled img{height:22px;max-height:22px}
 </style>
 <style id="tek-smooth-logo-override">
-body>header{position:sticky!important;top:0!important;z-index:1000!important;width:100%!important}
+body>header{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;box-sizing:border-box!important;z-index:10000!important;visibility:hidden}
+body>header.tek-fixed-visible{visibility:visible!important}
 body>header img{transform:scale(1);transform-origin:center;transition:transform .35s cubic-bezier(.22,.61,.36,1),height .35s cubic-bezier(.22,.61,.36,1),max-height .35s cubic-bezier(.22,.61,.36,1)}
 body>header.scrolled img{transform:scale(.846)}
 </style>
@@ -288,5 +289,6 @@ body>header.scrolled img{transform:scale(.846)}
 <script>(function(){const h=document.querySelector('body>header');if(!h)return;const sync=()=>h.classList.toggle('scrolled',window.scrollY>50);sync();window.addEventListener('scroll',sync,{passive:true});})();</script>
 
 <script>(function(){const header=document.querySelector('body>header');if(!header)return;const update=()=>header.classList.toggle('scrolled',window.scrollY>50);update();window.addEventListener('scroll',update,{passive:true});})();</script>
+<script>(function(){const h=document.querySelector("body>header");if(!h)return;const spacer=document.createElement("div");spacer.setAttribute("aria-hidden","true");spacer.style.height=h.getBoundingClientRect().height+"px";spacer.style.pointerEvents="none";h.parentNode.insertBefore(spacer,h);let start=spacer.getBoundingClientRect().top+window.scrollY;const update=()=>{const active=window.scrollY>=start;h.classList.toggle("tek-fixed-visible",active);h.classList.toggle("scrolled",active&&window.scrollY>start+50)};update();window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",()=>{start=spacer.getBoundingClientRect().top+window.scrollY;spacer.style.height=h.getBoundingClientRect().height+"px";update()},{passive:true})})();</script>
 </body>
 </html>
