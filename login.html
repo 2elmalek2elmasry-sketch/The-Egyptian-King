@@ -93,7 +93,7 @@ body>header img{height:26px;max-height:26px;width:auto;object-fit:contain;transi
 body>header.scrolled img{height:22px;max-height:22px}
 </style>
 <style id="tek-smooth-logo-override">
-body>header{position:static!important;top:auto!important;z-index:auto!important}
+body>header{position:sticky!important;top:0!important;z-index:1000!important;width:100%!important}
 body>header img{transform:scale(1);transform-origin:center;transition:transform .35s cubic-bezier(.22,.61,.36,1),height .35s cubic-bezier(.22,.61,.36,1),max-height .35s cubic-bezier(.22,.61,.36,1)}
 body>header.scrolled img{transform:scale(.846)}
 </style>
@@ -159,4 +159,3 @@ body>header.scrolled img{transform:scale(.846)}
 <script>(function(){const header=document.querySelector('body>header');if(!header)return;const update=()=>header.classList.toggle('scrolled',window.scrollY>50);update();window.addEventListener('scroll',update,{passive:true});})();</script>
 </body>
 </html>
- 
