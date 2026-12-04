@@ -145,6 +145,11 @@ footer { background:#0a0a0a; color:#fff; padding:5rem 2rem 2rem; }
 .tek-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:900px){.tek-footer-grid{grid-template-columns:1fr 1fr}.tek-footer-brand{grid-column:1/-1}}
 @media(max-width:560px){.tek-footer{padding:30px 12px 14px}.tek-footer-shell{padding:25px 18px 18px;border-radius:13px}.tek-footer-grid{grid-template-columns:1fr 1fr;gap:28px 18px;padding-bottom:30px}.tek-footer-brand{grid-column:1/-1}.tek-footer-contact{grid-column:1/-1}.tek-footer-watermark{font-size:12vw;margin:0 0 22px}.tek-footer-bottom{justify-content:center;text-align:center;flex-direction:column;font-size:9px}.tek-newsletter-form{max-width:none}}
+
+/* Site-wide consistent sticky header + shrinking logo */
+body>header{position:sticky;top:0;z-index:1000;transition:padding .28s ease,background-color .28s ease,backdrop-filter .28s ease}
+body>header img{height:26px;max-height:26px;width:auto;object-fit:contain;transition:height .28s ease,max-height .28s ease,opacity .28s ease}
+body>header.scrolled img{height:22px;max-height:22px}
 </style>
     <link rel="stylesheet" href="events.css?v=1">
 </head>
@@ -494,5 +499,7 @@ footer { background:#0a0a0a; color:#fff; padding:5rem 2rem 2rem; }
     <script src="auth.js"></script>
 <script src="newsletter.js"></script>
     <script src="events.js?v=1"></script>
+
+<script>(function(){const header=document.querySelector('body>header');if(!header)return;const update=()=>header.classList.toggle('scrolled',window.scrollY>50);update();window.addEventListener('scroll',update,{passive:true});})();</script>
 </body>
 </html>
