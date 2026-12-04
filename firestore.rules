@@ -23,6 +23,18 @@ service cloud.firestore {
       allow read, update, delete: if isStoreAdmin();
     }
 
+    match /storeOrders/{orderId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'orderId','customerName','customerEmail','customerPhone','total',
+          'paymentMethod','items','status','submittedAt'
+        ])
+        && request.resource.data.orderId is string
+        && request.resource.data.customerEmail is string
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.submittedAt == request.time;
+      allow read, update, delete: if isStoreAdmin();
+    }
+
     match /eventWinners/{winnerId} {
       allow read, create, update, delete: if isStoreAdmin();
     }
