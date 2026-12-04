@@ -411,7 +411,12 @@ p, li, a, button, input, textarea, select, label {
     .node-item-row { display:flex; justify-content:space-between; margin-bottom:0.4rem; font-weight:600; }
     .node-total { display:flex; justify-content:space-between; font-size:1.2rem; font-weight:900; margin-top:0.5rem; }
     .node-footer { margin-top:1.5rem; font-size:0.75rem; color:#777; text-align:center; line-height:1.4; }
-    </style>
+    
+/* Site-wide consistent sticky header + shrinking logo */
+body>header{position:sticky;top:0;z-index:1000;transition:padding .28s ease,background-color .28s ease,backdrop-filter .28s ease}
+body>header img{height:26px;max-height:26px;width:auto;object-fit:contain;transition:height .28s ease,max-height .28s ease,opacity .28s ease}
+body>header.scrolled img{height:22px;max-height:22px}
+</style>
     <script>
         function checkAndRenderOrderReceipt() {
             const urlParams = new URLSearchParams(window.location.search);
@@ -450,5 +455,7 @@ p, li, a, button, input, textarea, select, label {
     <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
     <script src="auth.js"></script>
 <script src="newsletter.js"></script>
+
+<script>(function(){const header=document.querySelector('body>header');if(!header)return;const update=()=>header.classList.toggle('scrolled',window.scrollY>50);update();window.addEventListener('scroll',update,{passive:true});})();</script>
 </body>
 </html>
