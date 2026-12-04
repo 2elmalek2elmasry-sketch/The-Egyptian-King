@@ -16,7 +16,7 @@
 :root{--ink:#0a0a0a;--muted:#707070;--line:#e8e6e1}
 *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:Manrope,Arial,sans-serif;min-height:100vh}
 header{height:76px;padding:0 clamp(20px,5vw,64px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;position:relative}\n.logo{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}\n.back{margin-left:auto}
-.logo{font:700 13px 'Space Grotesk',sans-serif;letter-spacing:2px;text-decoration:none;color:#000}
+.logo{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;max-width:55vw}.logo img{display:block;width:auto;height:26px;max-width:100%;object-fit:contain}
 .back{font-size:12px;text-transform:uppercase;letter-spacing:1px;text-decoration:none;color:#555}
 main{width:min(100% - 36px,560px);margin:70px auto 90px}
 .eyebrow{font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#777}
@@ -37,7 +37,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:25px 16px;colo
 </style>
 </head>
 <body>
-<header><a class="logo" href="index.html">THE EGYPTIAN KING</a><a class="back" href="index.html">← Back to site</a></header>
+<header><a class="logo" href="index.html" aria-label="The Egyptian King home"><img src="https://i.postimg.cc/K8TkjrC1/logo-words-transparent.png" alt="The Egyptian King"></a><a class="back" href="index.html">← Back to site</a></header>
 <main>
 <div class="eyebrow">THE EGYPTIAN KING · SEASONAL EVENT</div>
 <h1>ENTER THE EVENT DRAW.</h1>
