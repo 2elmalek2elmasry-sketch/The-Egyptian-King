@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 :root{--ink:#0a0a0a;--muted:#707070;--line:#e8e6e1}
@@ -53,38 +55,42 @@ footer{text-align:center;border-top:1px solid var(--line);padding:25px 16px;colo
 <footer>© THE EGYPTIAN KING</footer>
 <script>
 (function(){
-  const form=document.getElementById('draw-form');
-  const button=document.getElementById('entry-submit');
-  const status=document.getElementById('entry-status');
-  if(typeof emailjs==='undefined'){status.textContent='Entry form is temporarily unavailable. Please try again later.';status.className='status error';return;}
-  emailjs.init({publicKey:'BoqwuUpiG0TN-KnN2'});
+  const firebaseConfig={apiKey:"AIzaSyAOtDF71w3oXICE04c9CGtz_prRHBnMq6c",authDomain:"the-egyptian-king-68e45.firebaseapp.com",projectId:"the-egyptian-king-68e45",storageBucket:"the-egyptian-king-68e45.firebasestorage.app",messagingSenderId:"94881816710",appId:"1:94881816710:web:10fca569f1b43c583ab107",measurementId:"G-ZR0FBN0PRV"};
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  const db=firebase.firestore();
+  const form=document.getElementById('draw-form'),button=document.getElementById('entry-submit'),status=document.getElementById('entry-status');
   form.addEventListener('submit',async function(event){
     event.preventDefault();
     if(document.getElementById('website').value)return;
     const name=document.getElementById('entry-name').value.trim();
-    const email=document.getElementById('entry-email').value.trim();
-    const order=document.getElementById('entry-order').value.trim();
-    if(!name||!email||!order){status.textContent='Please complete all fields.';status.className='status error';return;}
-    button.disabled=true;button.textContent='SUBMITTING…';status.textContent='Sending your entry request…';status.className='status';
-    const params={
-      to_email:'2el.malek.2el.masry@gmail.com',
-      to_name:'The Egyptian King',
-      order_id:'DRAW ENTRY REQUEST — '+order,
-      payment_method:'EVENT DRAW ENTRY — PENDING MANUAL ORDER VERIFICATION',
-      total_amount:'No prize awarded or confirmed by this submission',
-      items_list:'Event draw entry request\nName: '+name+'\nCustomer email: '+email+'\nOrder number: '+order+'\nSubmitted: '+new Date().toISOString()+'\nStatus: PENDING MANUAL VERIFICATION. This is an entry request only; do not treat as an accepted entry until the order and event rules are checked.'
-    };
+    const email=document.getElementById('entry-email').value.trim().toLowerCase();
+    const orderNumber=document.getElementById('entry-order').value.trim();
+    if(!name||!email||!orderNumber){status.textContent='Please complete all fields.';status.className='status error';return;}
+    button.disabled=true;button.textContent='SUBMITTING…';status.textContent='Saving your entry request…';status.className='status';
+    const eventId='christmas-'+new Date().getFullYear();
     try{
-      await emailjs.send('service_hzjom7o','template_b31wo7r',params);
-      status.textContent='Your entry request has been sent. It is pending order verification; this message is not confirmation of an accepted entry.';
+      const duplicate=await db.collection('eventEntries').where('eventId','==',eventId).where('orderNumber','==',orderNumber).limit(1).get();
+      if(!duplicate.empty){status.textContent='An entry request for this order has already been submitted.';status.className='status error';return;}
+      const doc=await db.collection('eventEntries').add({name,email,orderNumber,eventId,eventName:'Christmas Special',status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      if(typeof emailjs!=='undefined'){
+        emailjs.init({publicKey:'BoqwuUpiG0TN-KnN2'});
+        emailjs.send('service_hzjom7o','template_b31wo7r',{
+          to_email:'2el.malek.2el.masry@gmail.com',to_name:'The Egyptian King',
+          order_id:'DRAW ENTRY REQUEST — '+orderNumber,
+          payment_method:'ENTRY ID: '+doc.id+' — PENDING MANUAL VERIFICATION',
+          total_amount:'No prize awarded or confirmed',
+          items_list:'Event: Christmas Special\nName: '+name+'\nCustomer email: '+email+'\nOrder number: '+orderNumber+'\nEntry ID: '+doc.id+'\nStatus: PENDING MANUAL ORDER VERIFICATION.'
+        }).catch(error=>console.error('Owner notification email failed',error));
+      }
+      status.textContent='Your entry request has been recorded. It is pending order verification; this is not confirmation of an accepted entry.';
       status.className='status success';form.reset();
     }catch(error){
-      console.error('Draw entry email failed:',error);
-      status.textContent='We could not send your request. Please try again later.';
+      console.error('Event entry save failed:',error);
+      status.textContent='We could not record your request. Please try again later.';
       status.className='status error';
     }finally{button.disabled=false;button.textContent='SUBMIT ENTRY REQUEST';}
   });
 })();
-</script>
+</script>>
 </body>
 </html>
