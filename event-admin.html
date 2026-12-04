@@ -13,7 +13,12 @@ header.scrolled .brand-logo img{height:22px}
 body>header{position:sticky;top:0;z-index:1000;transition:padding .28s ease,background-color .28s ease,backdrop-filter .28s ease}
 body>header img{height:26px;max-height:26px;width:auto;object-fit:contain;transition:height .28s ease,max-height .28s ease,opacity .28s ease}
 body>header.scrolled img{height:22px;max-height:22px}
-</style></head><body>
+</style><style id="tek-smooth-logo-override">
+body>header{position:static!important;top:auto!important;z-index:auto!important}
+body>header img{transform:scale(1);transform-origin:center;transition:transform .35s cubic-bezier(.22,.61,.36,1),height .35s cubic-bezier(.22,.61,.36,1),max-height .35s cubic-bezier(.22,.61,.36,1)}
+body>header.scrolled img{transform:scale(.846)}
+</style>
+</head><body>
 <header><a class="brand-logo" href="index.html" aria-label="The Egyptian King home"><img src="https://i.postimg.cc/K8TkjrC1/logo-words-transparent.png" alt="The Egyptian King"></a><a href="index.html">BACK TO SITE ↗</a></header>
 <main><div class="top"><div><h1>EVENT DRAW CONTROL</h1><div class="muted">Private entry review, order verification and winner records</div></div><button class="btn secondary" id="signout">SIGN OUT</button></div>
 <section class="panel" id="login-panel"><h3>Admin sign in</h3><p class="muted">Sign in using the authorised store-owner email.</p><input id="admin-email" type="email" placeholder="Admin email" style="height:42px;padding:0 12px;width:min(100%,300px);border:1px solid #ddd"><input id="admin-password" type="password" placeholder="Password" style="height:42px;padding:0 12px;width:min(100%,240px);border:1px solid #ddd"><button class="btn" id="signin">SIGN IN</button><div class="status" id="login-status"></div></section>
