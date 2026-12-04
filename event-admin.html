@@ -8,6 +8,11 @@ header{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);transition:p
 header .brand-logo img{transition:height .3s ease}
 header.scrolled{padding:14px clamp(18px,4vw,48px)}
 header.scrolled .brand-logo img{height:22px}
+
+/* Site-wide consistent sticky header + shrinking logo */
+body>header{position:sticky;top:0;z-index:1000;transition:padding .28s ease,background-color .28s ease,backdrop-filter .28s ease}
+body>header img{height:26px;max-height:26px;width:auto;object-fit:contain;transition:height .28s ease,max-height .28s ease,opacity .28s ease}
+body>header.scrolled img{height:22px;max-height:22px}
 </style></head><body>
 <header><a class="brand-logo" href="index.html" aria-label="The Egyptian King home"><img src="https://i.postimg.cc/K8TkjrC1/logo-words-transparent.png" alt="The Egyptian King"></a><a href="index.html">BACK TO SITE ↗</a></header>
 <main><div class="top"><div><h1>EVENT DRAW CONTROL</h1><div class="muted">Private entry review, order verification and winner records</div></div><button class="btn secondary" id="signout">SIGN OUT</button></div>
@@ -34,4 +39,6 @@ $('draw').onclick=async()=>{const pool=currentEntries.filter(e=>e.status==='veri
 })();
 </script>
 <script>(function(){const h=document.querySelector('body>header');if(!h)return;const sync=()=>h.classList.toggle('scrolled',window.scrollY>50);sync();window.addEventListener('scroll',sync,{passive:true});})();</script>
+
+<script>(function(){const header=document.querySelector('body>header');if(!header)return;const update=()=>header.classList.toggle('scrolled',window.scrollY>50);update();window.addEventListener('scroll',update,{passive:true});})();</script>
 </body></html>
