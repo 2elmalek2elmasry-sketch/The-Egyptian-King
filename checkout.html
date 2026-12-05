@@ -615,8 +615,8 @@ body>header.scrolled img{height:22px;max-height:22px}
             localStorage.removeItem('kingCart');
             if (typeof saveCartToBackend === 'function') saveCartToBackend();
 
-            showToast("Payment confirmed! Sending receipt to your email...");
-            setTimeout(() => { renderReceiptModal(lastOrder); }, 800);
+            showToast("Order confirmed! Redirecting to your confirmation page...");
+            setTimeout(() => { window.location.href = 'order-success.html'; }, 800);
         }
 
         function renderReceiptModal(orderData) {
