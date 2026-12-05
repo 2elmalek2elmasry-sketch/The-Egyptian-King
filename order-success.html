@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a0a0c">
+<title>ORDER CONFIRMED — THE EGYPTIAN KING</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TVG6CP5R"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0FBN0PRV"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-ZR0FBN0PRV');</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Manrope,Arial,sans-serif;background:#f7f7f6;color:#101010;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
+.card{width:100%;max-width:620px;background:#fff;border:1px solid #e7e7e5;padding:clamp(28px,6vw,58px);text-align:center}
+.brand{font-size:14px;font-weight:800;letter-spacing:3px;margin-bottom:48px}
+.mark{width:58px;height:58px;border:1px solid #111;border-radius:50%;display:grid;place-items:center;margin:0 auto 24px;font-size:27px}
+.eyebrow{font-size:11px;letter-spacing:2.5px;font-weight:800;color:#777;margin-bottom:12px}
+h1{font-size:clamp(27px,5vw,38px);letter-spacing:-1.3px;margin-bottom:14px}
+.sub{font-size:14px;line-height:1.8;color:#666;max-width:420px;margin:0 auto 30px}
+.details{border-top:1px solid #e8e8e8;border-bottom:1px solid #e8e8e8;padding:20px 0;margin:26px 0;text-align:left}
+.line{display:flex;justify-content:space-between;gap:20px;padding:8px 0;font-size:13px}
+.line span:first-child{color:#777}.line strong{text-align:right;overflow-wrap:anywhere}
+.note{font-size:12px;line-height:1.7;color:#777;margin:20px 0 28px}
+a{display:inline-block;background:#111;color:#fff;text-decoration:none;padding:15px 28px;font-size:11px;font-weight:800;letter-spacing:1.5px}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="brand">THE EGYPTIAN KING</div>
+<div class="mark" aria-hidden="true">✓</div>
+<div class="eyebrow">ORDER RECEIVED</div>
+<h1>Thank you for your order.</h1>
+<p class="sub">Your order has been submitted successfully. Keep your order number for reference.</p>
+<section class="details" aria-live="polite">
+<div class="line"><span>Order number</span><strong id="order-id">Loading…</strong></div>
+<div class="line"><span>Order date</span><strong id="order-date">—</strong></div>
+<div class="line"><span>Payment method</span><strong id="payment-method">—</strong></div>
+<div class="line"><span>Total</span><strong id="order-total">—</strong></div>
+</section>
+<p class="note">For cash-on-delivery orders, payment is collected on delivery. For online payments, keep your payment confirmation. Our team will use your order details to process your order.</p>
+<a href="index.html">CONTINUE SHOPPING</a>
+</main>
+<script>
+(function(){
+ const raw=localStorage.getItem('lastCompletedOrder');
+ if(!raw){window.location.replace('index.html');return;}
+ let order;
+ try{order=JSON.parse(raw);}catch(e){window.location.replace('index.html');return;}
+ if(!order||!order.orderId){window.location.replace('index.html');return;}
+ document.getElementById('order-id').textContent=order.orderId;
+ document.getElementById('order-date').textContent=order.date||'—';
+ document.getElementById('payment-method').textContent=order.paymentMethod||'—';
+ document.getElementById('order-total').textContent=order.total||'—';
+})();
+</script>
+</body>
+</html>
