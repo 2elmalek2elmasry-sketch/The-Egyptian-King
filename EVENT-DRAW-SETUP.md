@@ -1,5 +1,5 @@
 # Event draw setup — required Firebase step
-
+ 
 The website code is committed, but Firestore security rules are **not deployed by GitHub Pages**. Before collecting live entries:
  
 1. Open the Firebase Console for project **the-egyptian-king-68e45**.
