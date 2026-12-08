@@ -1,5 +1,5 @@
 # Customer order push notifications
-
+ 
 The website code and Cloud Functions are prepared, but push delivery is not active until the Firebase project setup below is completed.
 
 ## One-time Firebase setup
