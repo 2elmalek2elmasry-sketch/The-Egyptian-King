@@ -109,14 +109,14 @@ a{display:inline-block;background:#111;color:#fff;text-decoration:none;padding:1
    if(!('Notification' in window)){status.textContent='Notifications are not supported in this browser.';return;}
    allowButton.disabled=true;
    try{
+     const vapidKey='REPLACE_WITH_FIREBASE_WEB_PUSH_CERTIFICATE_KEY';
+     if(vapidKey.startsWith('REPLACE_')){
+       status.textContent='Order notifications are not available yet. Please try again later.';
+       allowButton.disabled=false;
+       return;
+     }
      const permission=await Notification.requestPermission();
      if(permission==='granted'){
-       const vapidKey='REPLACE_WITH_FIREBASE_WEB_PUSH_CERTIFICATE_KEY';
-       if(vapidKey.startsWith('REPLACE_')){
-         status.textContent='Push delivery is not activated yet. Please try again later.';
-         allowButton.disabled=false;
-         return;
-       }
        if(!firebase.apps.length){
          firebase.initializeApp({
            apiKey:'AIzaSyAOtDF71w3oXICE04c9CGtz_prRHBnMq6c',
