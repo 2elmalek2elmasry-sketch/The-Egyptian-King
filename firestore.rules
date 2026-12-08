@@ -35,6 +35,28 @@ service cloud.firestore {
       allow read, update, delete: if isStoreAdmin();
     }
 
+    match /pushSubscriptions/{subscriptionId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly([
+          'uid','customerEmail','orderId','token','createdAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.customerEmail is string
+        && request.resource.data.customerEmail.size() > 3
+        && request.resource.data.customerEmail.size() <= 160
+        && request.resource.data.orderId is string
+        && request.resource.data.orderId.size() > 0
+        && request.resource.data.orderId.size() <= 80
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 20
+        && request.resource.data.token.size() <= 4096
+        && request.resource.data.createdAt == request.time;
+      allow read: if false;
+      allow update, delete: if request.auth != null
+        && resource.data.uid == request.auth.uid;
+    }
+
+
     match /eventWinners/{winnerId} {
       allow read, create, update, delete: if isStoreAdmin();
     }
