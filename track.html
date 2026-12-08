@@ -379,16 +379,15 @@ body>header.scrolled img{transform:scale(.846)}
 <div class="tek-footer-column tek-footer-contact"><h4>CONTACT</h4><a href="mailto:2el.malek.2el.masry@gmail.com">2el.malek.2el.masry@gmail.com</a><span class="tek-footer-news-label">JOIN THE KINGDOM</span><p>Get updates on new drops and exclusive releases.</p><form class="tek-newsletter-form"><label class="tek-sr-only" for="tek-news-footer">Your email address</label><input id="tek-news-footer" name="email" type="email" autocomplete="email" placeholder="Your email address" required><button type="submit">JOIN</button></form><span class="tek-newsletter-status" aria-live="polite"></span></div>
 </div><div class="tek-footer-watermark" aria-hidden="true">THE EGYPTIAN KING</div><div class="tek-footer-bottom"><span>© 2026 THE EGYPTIAN KING. ALL RIGHTS RESERVED.</span><div class="tek-payment-icons"><span>VISA</span><span>MC</span><span>AMEX</span><span>PAYPAL</span><span>APPLE PAY</span></div></div></div></footer>
 
-    <!-- PASSCODE MODAL -->
+    <!-- OWNER ACCOUNT CHECK -->
     <div class="modal-overlay" id="passcode-modal">
-        <div class="modal-card" style="max-width: 400px;">
+        <div class="modal-card" style="max-width: 420px;">
             <button class="modal-close" onclick="closePasscodeModal()">✕</button>
-            <h3>Owner Passcode</h3>
-            <p>Enter secure passcode to manage store orders.</p>
-            <input type="password" id="passcode-input" class="input-field" placeholder="Enter passcode..." style="text-align: center; margin-bottom: 1.5rem;">
-            <div style="display: flex; gap: 0.75rem; justify-content: center;">
-                <button class="btn-primary" onclick="verifyPasscode()">Unlock</button>
-                <button class="btn-ghost" onclick="closePasscodeModal()">Cancel</button>
+            <h3>Owner Sign-In Required</h3>
+            <p>The order dashboard is available only to the store owner account. Sign in with the authorized owner email, then return here.</p>
+            <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+                <a class="btn-primary" href="login.html">GO TO SIGN IN</a>
+                <button class="btn-ghost" onclick="verifyPasscode()">CHECK ACCOUNT</button>
             </div>
         </div>
     </div>
@@ -547,7 +546,6 @@ body>header.scrolled img{transform:scale(.846)}
 
         // ===== Secure Passcode Functions =====
         function promptAdminPasscode() {
-            document.getElementById('passcode-input').value = '';
             document.getElementById('passcode-modal').classList.add('active');
         }
 
@@ -555,66 +553,143 @@ body>header.scrolled img{transform:scale(.846)}
             document.getElementById('passcode-modal').classList.remove('active');
         }
 
-        function verifyPasscode() {
-            const entered = document.getElementById('passcode-input').value.trim();
-            if(entered === "01025002299Abcd") {
+        function waitForOwnerAuthState() {
+            return new Promise(resolve => {
+                let unsubscribe = null;
+                unsubscribe = firebase.auth().onAuthStateChanged(user => {
+                    if (unsubscribe) unsubscribe();
+                    resolve(user || null);
+                }, () => resolve(null));
+            });
+        }
+
+        async function verifyPasscode() {
+            try {
+                const user = await waitForOwnerAuthState();
+                const ownerEmail = '2el.malek.2el.masry@gmail.com';
+                if (!user || !user.email || user.email.toLowerCase() !== ownerEmail) {
+                    showToast('Please sign in with the authorized owner account first.');
+                    return;
+                }
                 closePasscodeModal();
-                openMasterAdminDashboard();
-            } else {
-                showToast("Incorrect passcode!");
+                await openMasterAdminDashboard();
+            } catch (error) {
+                console.error('Owner authentication check failed:', error);
+                showToast('Could not verify the owner account. Please sign in again.');
             }
         }
 
-        // ===== Master Admin Dashboard =====
-        function openMasterAdminDashboard() {
-            const allOrders = getStoredOrders();
-            const container = document.getElementById('admin-orders-list');
+        function escapeAdminHTML(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+                '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+            }[character]));
+        }
 
-            if(allOrders.length === 0) {
-                container.innerHTML = '<p style="font-size:0.85rem; color:var(--text-muted); text-align:center;">No orders exist in the system yet.</p>';
-            } else {
-                container.innerHTML = allOrders.map(o => `
-                    <div class="admin-order-row">
-                        <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
-                            <strong>${o.orderId}</strong>
-                            <span style="font-size:0.75rem; color:var(--text-muted);">${o.date}</span>
-                        </div>
-                        <div class="ord-meta">
-                            Customer: <strong>${o.customer ? o.customer.name : 'N/A'}</strong> (${o.customer ? o.customer.phone : ''})
-                        </div>
-                        <div class="admin-controls">
-                            <select id="status-${o.orderId}" class="input-field">
-                                <option value="received" ${o.status==='received'?'selected':''}>1. Registered</option>
-                                <option value="printing" ${o.status==='printing'?'selected':''}>2. Printing</option>
-                                <option value="delayed" ${o.status==='delayed'?'selected':''}>⚠️ Delayed / On Hold</option>
-                                <option value="dispatched" ${o.status==='dispatched'?'selected':''}>3. Dispatched</option>
-                                <option value="delivered" ${o.status==='delivered'?'selected':''}>4. Delivered</option>
-                            </select>
-                            <input type="text" id="note-${o.orderId}" class="input-field" value="${o.note || ''}" placeholder="Custom note...">
-                            <button class="btn-primary" style="padding: 0.8rem 1.5rem;" onclick="saveSingleOrderUpdate('${o.orderId}')">Save</button>
-                        </div>
-                    </div>
-                `).join('');
-            }
+        function normalizeAdminStatus(value) {
+            const status = String(value || 'submitted').trim().toLowerCase().replace(/[_-]+/g, ' ');
+            const legacy = {received:'submitted', printing:'processing', dispatched:'shipped'};
+            return legacy[status] || status;
+        }
+
+        // ===== Shared Firestore Owner Dashboard =====
+        let adminOrdersUnsubscribe = null;
+
+        async function openMasterAdminDashboard() {
+            const container = document.getElementById('admin-orders-list');
             document.getElementById('admin-modal').classList.add('active');
+            container.innerHTML = '<p style="font-size:0.85rem;color:var(--text-muted);text-align:center;">Loading orders from the shared store database…</p>';
+
+            const user = firebase.auth().currentUser;
+            if (!user || !user.email || user.email.toLowerCase() !== '2el.malek.2el.masry@gmail.com') {
+                container.innerHTML = '<p style="font-size:0.85rem;color:var(--sale);text-align:center;">Owner sign-in required. Sign in with the authorized store owner account.</p>';
+                return;
+            }
+
+            if (adminOrdersUnsubscribe) adminOrdersUnsubscribe();
+            adminOrdersUnsubscribe = firebase.firestore().collection('storeOrders')
+                .orderBy('submittedAt', 'desc')
+                .limit(500)
+                .onSnapshot(snapshot => {
+                    const orders = snapshot.docs.map(doc => ({id:doc.id, ...doc.data()}));
+                    if (!orders.length) {
+                        container.innerHTML = '<p style="font-size:0.85rem;color:var(--text-muted);text-align:center;">No customer orders have been submitted yet.</p>';
+                        return;
+                    }
+
+                    const options = [
+                        ['submitted','1. Order received'],
+                        ['processing','2. Processing'],
+                        ['shipped','3. Shipped'],
+                        ['out for delivery','4. Out for delivery'],
+                        ['delivered','5. Delivered'],
+                        ['delayed','On hold / Delayed']
+                    ];
+
+                    container.innerHTML = orders.map(order => {
+                        const status = normalizeAdminStatus(order.status);
+                        const submitted = order.submittedAt && order.submittedAt.toDate
+                            ? order.submittedAt.toDate().toLocaleString()
+                            : 'Date unavailable';
+                        const items = Array.isArray(order.items) ? order.items.map(item =>
+                            (item.name || 'Item') + (item.size ? ' · ' + item.size : '') +
+                            ' × ' + (item.qty || 1)
+                        ).join(', ') : '—';
+                        const statusOptions = options.map(option =>
+                            '<option value="' + escapeAdminHTML(option[0]) + '"' +
+                            (status === option[0] ? ' selected' : '') + '>' +
+                            escapeAdminHTML(option[1]) + '</option>'
+                        ).join('');
+
+                        return `
+                            <div class="admin-order-row">
+                                <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:0.6rem;flex-wrap:wrap;">
+                                    <strong>${escapeAdminHTML(order.orderId || order.id)}</strong>
+                                    <span style="font-size:0.75rem;color:var(--text-muted);">${escapeAdminHTML(submitted)}</span>
+                                </div>
+                                <div class="ord-meta">
+                                    Customer: <strong>${escapeAdminHTML(order.customerName || 'N/A')}</strong><br>
+                                    Email: ${escapeAdminHTML(order.customerEmail || '—')}<br>
+                                    Phone: ${escapeAdminHTML(order.customerPhone || '—')}<br>
+                                    Total: <strong>${escapeAdminHTML(order.total || '—')}</strong> · Payment: ${escapeAdminHTML(order.paymentMethod || '—')}<br>
+                                    Items: ${escapeAdminHTML(items)}
+                                </div>
+                                <div class="admin-controls">
+                                    <select id="status-${escapeAdminHTML(order.id)}" class="input-field">${statusOptions}</select>
+                                    <input type="text" id="note-${escapeAdminHTML(order.id)}" class="input-field" value="${escapeAdminHTML(order.note || '')}" placeholder="Custom note...">
+                                    <button class="btn-primary" style="padding:0.8rem 1.5rem;" onclick="saveSingleOrderUpdate('${escapeAdminHTML(order.id)}')">Save</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }, error => {
+                    console.error('Shared orders listener failed:', error);
+                    container.innerHTML = '<p style="font-size:0.85rem;color:var(--sale);text-align:center;">Could not load shared orders. Check that the owner account is signed in and Firestore rules are deployed.</p>';
+                });
         }
 
         function closeAdminModal() {
             document.getElementById('admin-modal').classList.remove('active');
+            if (adminOrdersUnsubscribe) {
+                adminOrdersUnsubscribe();
+                adminOrdersUnsubscribe = null;
+            }
         }
 
-        function saveSingleOrderUpdate(orderId) {
-            const newStatus = document.getElementById(`status-${orderId}`).value;
-            const customNote = document.getElementById(`note-${orderId}`).value;
+        async function saveSingleOrderUpdate(documentId) {
+            const statusControl = document.getElementById('status-' + documentId);
+            const noteControl = document.getElementById('note-' + documentId);
+            if (!statusControl || !noteControl) return;
 
-            let allOrders = getStoredOrders();
-            let target = allOrders.find(o => o.orderId === orderId);
-            if(target) {
-                target.status = newStatus;
-                target.note = customNote;
-                localStorage.setItem('allStoreOrders', JSON.stringify(allOrders));
-                showToast(`Order ${orderId} updated successfully!`);
-                openMasterAdminDashboard(); // Refresh view
+            try {
+                await firebase.firestore().collection('storeOrders').doc(documentId).update({
+                    status: statusControl.value,
+                    note: noteControl.value.trim(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                showToast('Order status saved to the shared database.');
+            } catch (error) {
+                console.error('Order update failed:', error);
+                showToast('Could not save the order. Check owner access and Firestore rules.');
             }
         }
 
