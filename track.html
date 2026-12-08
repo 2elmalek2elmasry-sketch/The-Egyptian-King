@@ -608,7 +608,6 @@ body>header.scrolled img{transform:scale(.846)}
             if (adminOrdersUnsubscribe) adminOrdersUnsubscribe();
             adminOrdersUnsubscribe = firebase.firestore().collection('storeOrders')
                 .orderBy('submittedAt', 'desc')
-                .limit(500)
                 .onSnapshot(snapshot => {
                     const orders = snapshot.docs.map(doc => ({id:doc.id, ...doc.data()}));
                     if (!orders.length) {
