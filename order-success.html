@@ -25,6 +25,23 @@ h1{font-size:clamp(27px,5vw,38px);letter-spacing:-1.3px;margin-bottom:14px}
 .line span:first-child{color:#777}.line strong{text-align:right;overflow-wrap:anywhere}
 .note{font-size:12px;line-height:1.7;color:#777;margin:20px 0 28px}
 a{display:inline-block;background:#111;color:#fff;text-decoration:none;padding:15px 28px;font-size:11px;font-weight:800;letter-spacing:1.5px}
+
+/* Custom website notification invitation */
+.notify-overlay{position:fixed;inset:0;background:rgba(10,10,10,.48);display:none;align-items:center;justify-content:center;padding:22px;z-index:9999}
+.notify-overlay.visible{display:flex}
+.notify-card{width:100%;max-width:390px;background:#fff;border:1px solid #dededb;padding:30px 26px;text-align:left;box-shadow:0 24px 70px rgba(0,0,0,.22);animation:notifyIn .28s ease-out}
+@keyframes notifyIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.notify-brand{font-size:10px;font-weight:800;letter-spacing:2.4px;color:#777;margin-bottom:22px}
+.notify-icon{width:42px;height:42px;border:1px solid #111;display:grid;place-items:center;font-size:19px;margin-bottom:18px}
+.notify-card h2{font-size:21px;line-height:1.25;letter-spacing:-.5px;margin-bottom:10px}
+.notify-card p{font-size:13px;line-height:1.75;color:#666;margin-bottom:22px}
+.notify-actions{display:flex;gap:10px}
+.notify-actions button{flex:1;border:1px solid #111;padding:13px 10px;font:800 10px Manrope,Arial,sans-serif;letter-spacing:1px;cursor:pointer}
+.notify-allow{background:#111;color:#fff}
+.notify-later{background:#fff;color:#111}
+.notify-status{font-size:11px!important;margin:14px 0 0!important;color:#777!important;min-height:16px}
+@media(max-width:420px){.notify-card{padding:25px 21px}.notify-actions{flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -43,6 +60,21 @@ a{display:inline-block;background:#111;color:#fff;text-decoration:none;padding:1
 <p class="note">For cash-on-delivery orders, payment is collected on delivery. For online payments, keep your payment confirmation. Our team will use your order details to process your order.</p>
 <a href="index.html">CONTINUE SHOPPING</a>
 </main>
+
+<div class="notify-overlay" id="order-notify-overlay" role="dialog" aria-modal="true" aria-labelledby="notify-title">
+  <section class="notify-card">
+    <div class="notify-brand">THE EGYPTIAN KING</div>
+    <div class="notify-icon" aria-hidden="true">⌁</div>
+    <h2 id="notify-title">Get updates about your order</h2>
+    <p>Choose to receive updates when your order is confirmed, prepared, shipped and delivered.</p>
+    <div class="notify-actions">
+      <button class="notify-allow" id="notify-allow" type="button">ENABLE UPDATES</button>
+      <button class="notify-later" id="notify-later" type="button">NOT NOW</button>
+    </div>
+    <p class="notify-status" id="notify-status" aria-live="polite"></p>
+  </section>
+</div>
+
 <script>
 (function(){
  const raw=localStorage.getItem('lastCompletedOrder');
@@ -54,6 +86,42 @@ a{display:inline-block;background:#111;color:#fff;text-decoration:none;padding:1
  document.getElementById('order-date').textContent=order.date||'—';
  document.getElementById('payment-method').textContent=order.paymentMethod||'—';
  document.getElementById('order-total').textContent=order.total||'—';
+
+ const overlay=document.getElementById('order-notify-overlay');
+ const allowButton=document.getElementById('notify-allow');
+ const laterButton=document.getElementById('notify-later');
+ const status=document.getElementById('notify-status');
+ const closePrompt=()=>{overlay.classList.remove('visible');localStorage.setItem('orderNotifyPromptSeen','1');};
+ if(overlay && !localStorage.getItem('orderNotifyPromptSeen')){
+   if(!('Notification' in window) || !window.isSecureContext){
+     // Do not show a misleading permission invitation on unsupported browsers.
+   } else if(Notification.permission==='default'){
+     window.setTimeout(()=>overlay.classList.add('visible'),900);
+   }
+ }
+ if(laterButton) laterButton.addEventListener('click',closePrompt);
+ if(allowButton) allowButton.addEventListener('click',async()=>{
+   if(!('Notification' in window)){status.textContent='Notifications are not supported in this browser.';return;}
+   allowButton.disabled=true;
+   try{
+     const permission=await Notification.requestPermission();
+     if(permission==='granted'){
+       status.textContent='Permission granted. Order alerts can now be connected on this device.';
+       allowButton.textContent='ENABLED';
+       window.setTimeout(closePrompt,1800);
+     }else if(permission==='denied'){
+       status.textContent='Notifications are blocked in browser settings.';
+       allowButton.disabled=false;
+     }else{
+       status.textContent='No changes made.';
+       allowButton.disabled=false;
+     }
+   }catch(error){
+     status.textContent='Could not open notification settings in this browser.';
+     allowButton.disabled=false;
+   }
+ });
+
 })();
 </script>
 </body>
