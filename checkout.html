@@ -595,10 +595,12 @@ body>header.scrolled img{height:22px;max-height:22px}
             }
 
             localStorage.setItem('lastCompletedOrder', JSON.stringify(lastOrder));
-            // Save a customer-submitted order record for the store admin to reconcile.
-            // Payment must still be checked against PayPal/COD records before fulfilment.
-            if (typeof firebase !== 'undefined' && firebase.firestore) {
-                firebase.firestore().collection('storeOrders').add({
+
+            // Save the order centrally before redirecting, so it appears in the owner dashboard
+            // from every device. The order remains a customer-submitted record until payment/COD
+            // is independently checked by the store owner.
+            const sharedOrderSave = (typeof firebase !== 'undefined' && firebase.firestore)
+                ? firebase.firestore().collection('storeOrders').add({
                     orderId: generatedOrderId,
                     customerName: lastOrder.customer.name,
                     customerEmail: lastOrder.customer.email.toLowerCase(),
@@ -608,15 +610,19 @@ body>header.scrolled img{height:22px;max-height:22px}
                     items: cart.map(item => ({name:item.name,size:item.size||'',qty:item.qty,price:item.price})),
                     status: 'submitted',
                     submittedAt: firebase.firestore.FieldValue.serverTimestamp()
-                }).catch(err => console.error('Order record save failed:', err));
-            }
+                })
+                : Promise.reject(new Error('Firebase is not available'));
 
-            // Genuine winner notifications are sent only after an admin records a verified draw.
-            localStorage.removeItem('kingCart');
-            if (typeof saveCartToBackend === 'function') saveCartToBackend();
-
-            showToast("Order confirmed! Redirecting to your confirmation page...");
-            setTimeout(() => { window.location.href = 'order-success.html'; }, 800);
+            sharedOrderSave.then(() => {
+                // Genuine winner notifications are sent only after an admin records a verified draw.
+                localStorage.removeItem('kingCart');
+                if (typeof saveCartToBackend === 'function') saveCartToBackend();
+                showToast("Order confirmed! Redirecting to your confirmation page...");
+                setTimeout(() => { window.location.href = 'order-success.html'; }, 800);
+            }).catch(err => {
+                console.error('Shared order record save failed:', err);
+                showToast("Your order could not be added to the store database. Please contact support and keep your order number: " + generatedOrderId);
+            });
         }
 
         function renderReceiptModal(orderData) {
