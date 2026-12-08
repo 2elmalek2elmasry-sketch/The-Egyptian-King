@@ -43,6 +43,11 @@ a{display:inline-block;background:#111;color:#fff;text-decoration:none;padding:1
 @media(max-width:420px){.notify-card{padding:25px 21px}.notify-actions{flex-direction:column}}
 
 </style>
+
+<script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-messaging-compat.js"></script>
 </head>
 <body>
 <main class="card">
@@ -106,7 +111,44 @@ a{display:inline-block;background:#111;color:#fff;text-decoration:none;padding:1
    try{
      const permission=await Notification.requestPermission();
      if(permission==='granted'){
-       status.textContent='Permission granted. Order alerts can now be connected on this device.';
+       const vapidKey='REPLACE_WITH_FIREBASE_WEB_PUSH_CERTIFICATE_KEY';
+       if(vapidKey.startsWith('REPLACE_')){
+         status.textContent='Push delivery is not activated yet. Please try again later.';
+         allowButton.disabled=false;
+         return;
+       }
+       if(!firebase.apps.length){
+         firebase.initializeApp({
+           apiKey:'AIzaSyAOtDF71w3oXICE04c9CGtz_prRHBnMq6c',
+           authDomain:'the-egyptian-king-68e45.firebaseapp.com',
+           projectId:'the-egyptian-king-68e45',
+           storageBucket:'the-egyptian-king-68e45.firebasestorage.app',
+           messagingSenderId:'94881816710',
+           appId:'1:94881816710:web:10fca569f1b43c583ab107',
+           measurementId:'G-ZR0FBN0PRV'
+         });
+       }
+       const supported=await firebase.messaging.isSupported();
+       if(!supported){
+         status.textContent='This browser cannot receive web push notifications.';
+         allowButton.disabled=false;
+         return;
+       }
+       const registration=await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+       const auth=firebase.auth();
+       let user=auth.currentUser;
+       if(!user){const credential=await auth.signInAnonymously();user=credential.user;}
+       const messaging=firebase.messaging();
+       const token=await messaging.getToken({vapidKey,serviceWorkerRegistration:registration});
+       if(!token) throw new Error('No push token was returned.');
+       await firebase.firestore().collection('pushSubscriptions').add({
+         uid:user.uid,
+         customerEmail:String(order.customer && order.customer.email || '').trim().toLowerCase(),
+         orderId:String(order.orderId),
+         token:token,
+         createdAt:firebase.firestore.FieldValue.serverTimestamp()
+       });
+       status.textContent='Order updates are enabled on this device.';
        allowButton.textContent='ENABLED';
        window.setTimeout(closePrompt,1800);
      }else if(permission==='denied'){
