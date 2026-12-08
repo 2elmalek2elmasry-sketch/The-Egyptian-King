@@ -11,19 +11,7 @@ firebase.initializeApp({
   measurementId: "G-ZR0FBN0PRV"
 });
 
-const messaging = firebase.messaging();
-
-messaging.onBackgroundMessage(payload => {
-  const notification = payload.notification || {};
-  const data = payload.data || {};
-  self.registration.showNotification(notification.title || "THE EGYPTIAN KING", {
-    body: notification.body || "There's an update to your order.",
-    icon: "https://i.postimg.cc/T2cfkDwB/c4ab82a2-8641-4cc5-ae5-f439e5238d43.png",
-    badge: "https://i.postimg.cc/T2cfkDwB/c4ab82a2-8641-4cc5-ae5-f439e5238d43.png",
-    tag: "tek-order-" + (data.orderId || "update"),
-    data: { url: data.url || "https://2elmalek2elmasry-sketch.github.io/The-Egyptian-King/" }
-  });
-});
+// Firebase automatically displays background messages that include a notification payload.
 
 self.addEventListener("notificationclick", event => {
   event.notification.close();
