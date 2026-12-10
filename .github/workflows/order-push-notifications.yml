@@ -1,0 +1,35 @@
+name: Customer order push notifications
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: customer-order-push-notifications
+  cancel-in-progress: false
+
+jobs:
+  send-order-updates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install notification dependencies
+        working-directory: functions
+        run: npm install --no-audit --no-fund
+
+      - name: Check order changes and send push notifications
+        working-directory: functions
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: node poll-push.js
